@@ -402,6 +402,15 @@ if __name__ == '__main__':
         model_arch = get_model_architecture(hparams, ModelType.TEXT)
         try:
             model_class = get_model_class(model_arch)
+            from conversion.mistral3 import Mistral3Model
+            if model_class is Mistral3Model:
+                text_cfg = hparams.get("text_config", hparams)
+                if text_cfg.get("model_type") == "mistral4":
+                    model_class = Mistral3Model.Mistral4Model
+                elif model_arch in ("Ministral3Model", "Mistral3Model"):
+                    model_class = Mistral3Model.Mistral3EmbedNemotronModel
+                else:
+                    model_class = Mistral3Model.Ministral3Model
             logger.info("Using model architecture: %s", model_arch)
         except NotImplementedError:
             logger.error(f"Model {model_arch} is not supported")
